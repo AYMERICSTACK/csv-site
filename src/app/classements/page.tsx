@@ -197,12 +197,13 @@ export default async function ClassementsPage() {
     }));
 
   const teamSettingsByName = new Map(
-    teamSettings.map((setting) => [setting.team, setting.fffUrl]),
+    teamSettings.map((setting) => [setting.team, { sync: setting.fffUrl, public: setting.fffPublicUrl }]),
   );
 
   const officialTeamRankings = defaultOfficialTeamRankings.map((team) => ({
     ...team,
-    url: teamSettingsByName.get(team.label) || undefined,
+    url: teamSettingsByName.get(team.label)?.sync || undefined,
+    publicUrl: teamSettingsByName.get(team.label)?.public || (team.label === "Seniors 1" ? "https://epreuves.fff.fr/competition/engagement/457862-seniors-regional-3/phase/1/8/classement" : undefined),
   }));
 
   return (

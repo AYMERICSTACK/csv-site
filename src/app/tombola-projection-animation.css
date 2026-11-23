@@ -1,0 +1,28 @@
+/* Projection uniquement : les autres pages du club ne sont pas modifiees. */
+body:has(.christmas-live-screen) > header,
+body:has(.christmas-live-screen) header.fixed,
+body:has(.christmas-live-screen) footer,
+body:has(.christmas-live-screen) [data-back-to-top] { display:none !important; }
+body:has(.christmas-live-screen) main.pt-16 { padding-top:0 !important; }
+body:has(.christmas-live-screen) { background:#022a1e; }
+.christmas-live-screen { min-height:100vh; min-height:100dvh; padding:24px clamp(14px,3vw,52px) 28px; isolation:isolate; }
+.christmas-live-screen:fullscreen { height:100%; width:100%; overflow-y:auto; }
+.christmas-fullscreen-toggle { position:absolute; top:18px; right:20px; z-index:10; display:flex; align-items:center; gap:8px; padding:10px 13px; border:1px solid #eacc82a8; border-radius:11px; background:#073d2fdd; color:#fff; font-size:13px; font-weight:700; cursor:pointer; }
+.christmas-fullscreen-toggle:hover { background:#12563e; }
+.christmas-live-screen .christmas-project-winner { flex-shrink:0; min-height:350px; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; }
+.christmas-live-screen .christmas-project-winner h2 { overflow-wrap:anywhere; }
+.christmas-live-screen .christmas-motion-spinning { box-shadow:0 0 70px #e7ba5b88, 0 22px 55px #0009; border-color:#fbd78a; }
+.christmas-rolling-name { animation:christmas-roll-pulse .2s ease-in-out infinite alternate; filter:blur(.5px); }
+.christmas-final-name { animation:christmas-name-arrival .85s cubic-bezier(.18,.85,.25,1.2) both; }
+.christmas-motion-revealed { animation:christmas-grand-reveal .85s ease-out both; }
+.christmas-suspense { animation:christmas-suspense-breathe 1s ease-in-out infinite alternate; }
+.christmas-confetti { pointer-events:none; position:absolute; inset:-20px 0 0; overflow:hidden; z-index:0; }
+.christmas-confetti span { position:absolute; width:11px; height:20px; top:-25px; border-radius:2px; opacity:0; animation:christmas-confetti-fall 2.8s linear both; }
+.christmas-project-winner > :not(.christmas-confetti) { position:relative; z-index:1; }
+@keyframes christmas-roll-pulse { from { opacity:.75; transform:translateY(-2px) scale(.985) } to { opacity:1; transform:translateY(2px) scale(1.015) } }
+@keyframes christmas-name-arrival { from { opacity:0; transform:translateY(25px) scale(.80); filter:blur(11px) } 65% { opacity:1; transform:translateY(-7px) scale(1.07); filter:blur(0) } to { opacity:1; transform:none; filter:none } }
+@keyframes christmas-grand-reveal { from { transform:scale(.975); border-color:#fffbda } to { transform:none; border-color:#f3c56b } }
+@keyframes christmas-suspense-breathe { from { opacity:.55; } to { opacity:1; } }
+@keyframes christmas-confetti-fall { 0% { opacity:0; translate:0 -5px; rotate:0deg } 12% { opacity:1 } 85% { opacity:1 } 100% { opacity:0; translate:60px 450px; rotate:750deg } }
+@media(max-width:700px) { .christmas-fullscreen-toggle span { display:none; } .christmas-live-screen .christmas-project-winner { min-height:280px; } .christmas-live-screen .christmas-project-winner h2 { font-size:clamp(34px,9vw,65px); } }
+@media(prefers-reduced-motion:reduce) { .christmas-rolling-name,.christmas-final-name,.christmas-motion-revealed,.christmas-suspense,.christmas-confetti span { animation:none !important; filter:none !important; } .christmas-confetti { display:none; } }

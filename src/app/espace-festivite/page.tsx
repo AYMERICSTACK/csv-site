@@ -202,6 +202,7 @@ export default async function EspaceFestivitePage({
     <Container>
       <div className="mx-auto max-w-6xl px-4 pt-6"><Link href="/espace-festivite/commandes-huitres" className="inline-flex rounded-xl bg-orange-600 px-5 py-3 font-bold text-white">🦪 Voir les commandes d’huîtres</Link></div>
       <form action={publishOysterEvent} className="mx-auto max-w-6xl px-4 pt-3"><button className="rounded-xl border border-orange-600 px-5 py-3 font-bold text-orange-700">Publier / mettre à jour la manifestation Huîtres 2026</button></form>
+      <div className="mx-auto max-w-6xl px-4 pt-4"><Link href="/espace-festivite/tombola" className="inline-flex rounded-xl bg-emerald-800 px-5 py-3 font-bold text-white">🎄 Gérer la tombola de Noël</Link></div>
       <div className="py-14">
         <section className="relative overflow-hidden rounded-[2rem] border border-neutral-800 bg-neutral-950 px-6 py-8 shadow-[0_30px_70px_-35px_rgba(0,0,0,0.55)] md:px-8 md:py-10">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,122,0,0.18),transparent_26%),radial-gradient(circle_at_bottom_left,rgba(255,122,0,0.10),transparent_28%)]" />

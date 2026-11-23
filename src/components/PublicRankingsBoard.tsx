@@ -42,6 +42,7 @@ type OfficialTeamRanking = {
   category: string;
   level: string;
   url?: string | null;
+  publicUrl?: string | null;
 };
 
 type SeasonSummary = {
@@ -706,10 +707,10 @@ export default function PublicRankingsBoard({
                   <h3 className="mt-4 text-3xl font-black text-neutral-950">{selectedRanking.label}</h3>
                   <p className="mt-2 text-sm text-neutral-500">{selectedRanking.level}</p>
                 </div>
-                <a href={selectedRanking.url || fffClubUrl} target="_blank" rel="noreferrer" aria-label={`Voir le classement FFF ${selectedRanking.label}`} className="rounded-2xl bg-white p-3 text-neutral-950 shadow-sm ring-1 ring-neutral-200 transition hover:bg-neutral-950 hover:text-white"><ExternalLink className="h-5 w-5" /></a>
+                <a href={selectedRanking.publicUrl || selectedRanking.url || fffClubUrl} target="_blank" rel="noreferrer" aria-label={`Voir le classement FFF ${selectedRanking.label}`} className="rounded-2xl bg-white p-3 text-neutral-950 shadow-sm ring-1 ring-neutral-200 transition hover:bg-neutral-950 hover:text-white"><ExternalLink className="h-5 w-5" /></a>
               </div>
               <RankingPreview state={rankingPreviews[selectedRanking.label]} hasUrl={Boolean(selectedRanking.url)} />
-              <a href={selectedRanking.url || fffClubUrl} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-black text-orange-600 transition hover:text-orange-700">Voir le classement FFF <ChevronRight className="h-4 w-4" /></a>
+              <a href={selectedRanking.publicUrl || selectedRanking.url || fffClubUrl} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-black text-orange-600 transition hover:text-orange-700">Voir le classement FFF <ChevronRight className="h-4 w-4" /></a>
             </article>
           ) : (
             <div className="mt-6 rounded-2xl border border-dashed border-neutral-200 p-8 text-center text-sm text-neutral-500">Aucune équipe disponible dans ce filtre.</div>

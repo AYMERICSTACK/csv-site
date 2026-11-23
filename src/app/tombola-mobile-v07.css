@@ -1,0 +1,28 @@
+/* Améliorations mobiles isolées de la tombola */
+.christmas-signup{overflow-x:hidden}
+.christmas-signup .christmas-hero{padding-top:clamp(30px,6vw,62px)}
+.christmas-signup .christmas-signup-wrap{width:100%}
+.christmas-signup .christmas-form input{min-height:54px}
+.christmas-signup .christmas-primary{min-height:54px}
+.christmas-signup .christmas-information{line-height:1.55}
+@media(max-width:480px){
+ .christmas-signup .christmas-hero{min-height:315px;padding:25px 15px 67px}
+ .christmas-signup .christmas-brand img{width:48px;height:48px}
+ .christmas-signup .christmas-brand strong{font-size:18px}
+ .christmas-signup .christmas-hero h1{font-size:clamp(34px,10vw,45px);overflow-wrap:break-word}
+ .christmas-signup .christmas-signup-wrap{padding:0 12px 38px;margin-top:-38px}
+ .christmas-signup .signup-panel{padding:20px 16px;border-radius:18px}
+ .christmas-signup .christmas-section-heading{gap:10px}
+ .christmas-signup .christmas-icon{width:43px;height:43px}
+ .christmas-signup .christmas-section-heading h2{font-size:21px}
+ .christmas-signup .christmas-form{gap:10px;margin-top:22px}
+ .christmas-signup .christmas-notice,.christmas-signup .christmas-information{padding:15px}
+}
+.qr-page{max-width:820px;margin:0 auto;padding:36px 18px 70px;color:#14372b}
+.qr-back{color:#c75b13}.qr-card{background:#fff;border:1px solid #e4e5dd;border-radius:18px;box-shadow:0 8px 22px #082d2210;padding:clamp(20px,4vw,34px);margin-top:22px}
+.qr-eyebrow{font-size:12px;letter-spacing:.14em;font-weight:800;color:#b76512}
+.qr-card h1{font:700 clamp(27px,4vw,37px)/1.2 Georgia,serif;margin:10px 0}.qr-card h2{font-size:20px;font-weight:700}
+.qr-card p,.qr-card li{line-height:1.55}.qr-card li{margin:9px 0}
+.qr-form{display:grid;gap:10px;margin-top:26px}.qr-form label{font-weight:750}.qr-form input{width:100%;min-height:50px;padding:10px 13px;border:1px solid #b7beb9;border-radius:9px;font-size:16px;color:#15352a;background:#fff}
+.qr-note{font-size:14px;color:#53655d}.qr-error,.qr-warning{padding:12px;border-radius:9px;font-size:14px}.qr-error{background:#ffebe7;color:#a32619}.qr-warning{background:#fff3d2;color:#744806}.qr-output{display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px;border:1px solid #e1d3b4;border-radius:12px;background:#fffdfa;overflow-wrap:anywhere}.qr-output img{width:min(300px,100%);height:auto;image-rendering:auto}.qr-output a{color:#a54d11}.qr-download{background:#e65f0b!important;color:#fff!important;text-decoration:none;padding:12px 18px;border-radius:9px;font-weight:750}.qr-output p{width:100%;font-size:12px;text-align:center;overflow-wrap:anywhere}
+@media print{.qr-page .qr-back,.qr-form input,.qr-form label,.qr-note,.qr-warning,.qr-error{display:none}.qr-card{box-shadow:none;border:0}}

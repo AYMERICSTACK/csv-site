@@ -148,6 +148,7 @@ model TeamSetting {
   id        String   @id @default(cuid())
   team      String   @unique
   fffUrl    String?
+  fffPublicUrl String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -523,4 +524,61 @@ model OysterOrder {
 
   @@index([createdAt])
   @@index([status])
+}
+
+model RaffleSettings {
+  id          String   @id @default("noel-2026")
+  isOpen      Boolean  @default(false)
+  maxPrizes   Int      @default(0)
+  updatedAt   DateTime @updatedAt
+}
+
+model RaffleParticipant {
+  id         String   @id @default(cuid())
+  firstName  String
+  lastName   String
+  nameKey    String   @unique
+  createdAt  DateTime @default(now())
+  wins       RaffleWin[]
+  @@index([lastName, firstName])
+}
+
+model RaffleWin {
+  id            String   @id @default(cuid())
+  participantId String
+  prizeNumber   Int
+  drawNumber    Int      @unique
+  status        String   @default("pending") // pending, confirmed, absent
+  createdAt     DateTime @default(now())
+  participant   RaffleParticipant @relation(fields: [participantId], references: [id], onDelete: Restrict)
+  @@index([participantId, status])
+}
+model RaffleTestSettings {
+  id        String   @id @default("noel-2026-test")
+  isOpen    Boolean  @default(false)
+  maxPrizes Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model RaffleTestParticipant {
+  id        String   @id @default(cuid())
+  firstName String
+  lastName  String
+  nameKey   String   @unique
+  createdAt DateTime @default(now())
+  wins      RaffleTestWin[]
+
+  @@index([lastName, firstName])
+}
+
+model RaffleTestWin {
+  id            String   @id @default(cuid())
+  participantId String
+  prizeNumber   Int
+  drawNumber    Int      @unique
+  status        String   @default("pending")
+  createdAt     DateTime @default(now())
+  participant   RaffleTestParticipant @relation(fields: [participantId], references: [id], onDelete: Restrict)
+
+  @@index([participantId, status])
 }

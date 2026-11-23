@@ -1,0 +1,6 @@
+import {requireRole} from "@/lib/auth-guard";
+import {prisma} from "@/lib/prisma";
+import Dashboard from "@/components/tombola/Dashboard";
+import {addTestExamples,addTestParticipant,drawTestWinner,resetTest,resolveTestWinner,toggleTest,setTestMaxPrizes} from "./actions";
+export const dynamic="force-dynamic";
+export default async function TestPage(){await requireRole(["admin","festivite"]);const [settings,participants,wins]=await Promise.all([prisma.raffleTestSettings.findUnique({where:{id:"noel-2026-test"}}),prisma.raffleTestParticipant.findMany({orderBy:[{lastName:"asc"},{firstName:"asc"}]}),prisma.raffleTestWin.findMany({include:{participant:true},orderBy:{drawNumber:"desc"}})]);const pending=wins.some(w=>w.status==="pending");const confirmed=wins.filter(w=>w.status==="confirmed").length;const used=new Set(wins.map(w=>w.participantId));return <Dashboard test open={settings?.isOpen??false} participantList={participants} wins={wins} maxPrizes={settings?.maxPrizes??0} canToggle={true} canDraw={!settings?.isOpen&&!pending&&confirmed<(settings?.maxPrizes??0)&&participants.some(p=>!used.has(p.id))} setMaxPrizes={setTestMaxPrizes} toggle={toggleTest} draw={drawTestWinner} resolve={resolveTestWinner} addParticipant={addTestParticipant} addExamples={addTestExamples} reset={resetTest}/>;}

@@ -163,6 +163,9 @@ async function updateTeamFffUrl(formData: FormData) {
 
   const team = String(formData.get("team") || "").trim();
   const fffUrl = String(formData.get("fffUrl") || "").trim();
+  const fffPublicUrl = String(formData.get("fffPublicUrl") || "").trim();
+  const isSafeFffLink = (value: string) => !value || (() => { try { const url = new URL(value); return url.protocol === "https:" && (url.hostname === "epreuves.fff.fr" || url.hostname.endsWith(".fff.fr")); } catch { return false; } })();
+  if (!isSafeFffLink(fffPublicUrl)) throw new Error("Le lien public doit être une adresse HTTPS officielle FFF.");
 
   if (!team) redirect("/admin/equipes");
 
@@ -171,9 +174,11 @@ async function updateTeamFffUrl(formData: FormData) {
     create: {
       team,
       fffUrl: fffUrl || null,
+      fffPublicUrl: fffPublicUrl || null,
     },
     update: {
       fffUrl: fffUrl || null,
+      fffPublicUrl: fffPublicUrl || null,
     },
   });
 
@@ -700,7 +705,7 @@ export default async function AdminEquipeDetailPage({
                 <h3 className="mt-1 text-lg font-black">Classement FFF</h3>
 
                 <p className="mt-2 text-xs leading-relaxed text-white/65">
-                  Collez ici le lien précis de l’équipe sur le site FFF. Pour
+                  Conservez le lien historique pour synchroniser le classement.
                   supprimer le lien, videz le champ puis enregistrez.
                 </p>
               </div>
@@ -710,24 +715,37 @@ export default async function AdminEquipeDetailPage({
 
                 <div>
                   <label className="mb-2 block text-xs font-black uppercase tracking-wide text-neutral-500">
-                    URL FFF de {teamName}
+                                         URL technique FFF de {teamName} (ne pas modifier si la synchronisation fonctionne)
                   </label>
 
                   <input
                     name="fffUrl"
                     type="url"
                     defaultValue={teamSetting?.fffUrl || ""}
-                    placeholder="https://epreuves.fff.fr/..."
+                                         placeholder="https://laurafoot.fff.fr/competitions?..."
                     className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm font-semibold outline-none transition focus:border-orange-300 focus:bg-white focus:ring-4 focus:ring-orange-100"
                   />
                 </div>
 
-                <div className="flex flex-col gap-2 sm:flex-row">
+                                 <div>
+                   <label className="mb-2 block text-xs font-black uppercase tracking-wide text-neutral-500">
+                     Nouveau lien public du classement FFF
+                   </label>
+                   <input
+                     name="fffPublicUrl"
+                     type="url"
+                     defaultValue={teamSetting?.fffPublicUrl || (teamName === "Seniors 1" ? "https://epreuves.fff.fr/competition/engagement/457862-seniors-regional-3/phase/1/8/classement" : "")}
+                     placeholder="https://epreuves.fff.fr/competition/.../classement"
+                     className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm font-semibold outline-none transition focus:border-orange-300 focus:bg-white focus:ring-4 focus:ring-orange-100"
+                   />
+                   <p className="mt-2 text-xs text-neutral-500">Laisser vide pour conserver le comportement précédent. Pour Seniors 1, le nouveau lien est prérempli : cliquez sur Enregistrer.</p>
+                 </div>
+                 <div className="flex flex-col gap-2 sm:flex-row">
                   <FormSubmitButton idleLabel="Enregistrer" className="inline-flex flex-1 items-center justify-center rounded-xl bg-csv-orange px-4 py-3 text-sm font-black text-white transition hover:bg-orange-600 disabled:cursor-wait disabled:opacity-70" />
 
                   {teamSetting?.fffUrl ? (
                     <a
-                      href={teamSetting.fffUrl}
+                                             href={teamSetting.fffPublicUrl || teamSetting.fffUrl}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex flex-1 items-center justify-center rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm font-black text-neutral-700 transition hover:bg-neutral-50"
