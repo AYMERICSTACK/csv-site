@@ -416,10 +416,10 @@ export default function AdminMatchesBoard({
 
                     <div className="rounded-[1.25rem] border border-neutral-200 bg-neutral-950 px-4 py-3 text-center text-white shadow-sm">
                       <div className="flex items-center justify-center gap-1 text-[10px] font-black uppercase tracking-wide text-white/55">
-                        <Trophy size={13} /> Score
+                        <Trophy size={13} /> {match.status === "stopped" ? "Statut" : "Score"}
                       </div>
                       <div className="mt-1 text-3xl font-black tracking-tight">
-                        {formatScore(match.scoreTeam, match.scoreOpponent)}
+                        {match.status === "stopped" ? <span className="text-lg font-black text-orange-300">ARRÊTÉ</span> : formatScore(match.scoreTeam, match.scoreOpponent)}
                       </div>
                       {match.penaltyScoreTeam !== null && match.penaltyScoreOpponent !== null ? (
                         <div className="mt-1 text-[11px] font-black text-orange-300">
