@@ -16,6 +16,8 @@ type MatchItem = {
   location: string;
   isHome: boolean;
   status: string;
+  interruptionReason?: string | null;
+  interruptionMinute?: number | null;
   scoreTeam: number | null;
   scoreOpponent: number | null;
   penaltyScoreTeam: number | null;
@@ -266,6 +268,7 @@ function formatStatus(status: string) {
   switch (status) {
     case "scheduled":
       return "Programmé";
+    case "stopped": return "Arrêté";
     case "postponed":
       return "Reporté";
     case "cancelled":
@@ -308,7 +311,8 @@ function getUpcomingStatusClasses(status: string) {
   switch (status) {
     case "scheduled":
       return "border border-blue-300 bg-blue-100 text-blue-800";
-    case "postponed":
+    case "stopped":
+      case "postponed":
       return "border border-orange-300 bg-orange-100 text-orange-800";
     case "cancelled":
       return "border border-red-300 bg-red-100 text-red-800";
@@ -591,6 +595,7 @@ function UpcomingCard({ match }: { match: MatchItem }) {
           </div>
         </div>
 
+        {match.status === "stopped" && <div className="mt-3 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">Match arrêté{match.interruptionReason ? ` : ${match.interruptionReason}` : ""}{match.interruptionMinute != null ? ` (${match.interruptionMinute}e min.)` : ""}{match.scoreTeam != null && match.scoreOpponent != null ? ` · Score provisoire CSV ${match.scoreTeam} - ${match.scoreOpponent}` : ""}.</div>}
         <div className="mt-4 flex flex-wrap gap-2 text-xs">
           <div className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-neutral-700">
             <CalendarDays size={14} className="text-orange-500" />
@@ -776,7 +781,7 @@ export default function CalendarMatchesClient({
 
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                   {group.items.map((match) => (
-                    <ResultCard key={match.id} match={match} />
+                    match.status === "stopped" ? <UpcomingCard key={match.id} match={match} /> : <ResultCard key={match.id} match={match} />
                   ))}
                 </div>
               </section>

@@ -130,7 +130,7 @@ export async function PUT(request: Request, { params }: RouteContext) {
 
     const normalizedScoreTeam = normalizeScore(scoreTeam);
     const normalizedScoreOpponent = normalizeScore(scoreOpponent);
-    const allowedStatuses = ["scheduled", "finished", "postponed", "cancelled"] as const;
+    const allowedStatuses = ["scheduled", "finished", "postponed", "cancelled", "stopped"] as const;
     const selectedStatus = allowedStatuses.includes(
       status as (typeof allowedStatuses)[number],
     )
@@ -147,6 +147,9 @@ export async function PUT(request: Request, { params }: RouteContext) {
         location,
         isHome,
         status: selectedStatus,
+          interruptionReason: selectedStatus === "stopped" ? existingMatch.interruptionReason : null,
+          interruptionMinute: selectedStatus === "stopped" ? existingMatch.interruptionMinute : null,
+          ...(selectedStatus === "stopped" ? { manOfMatchPlayerId: null } : {}),
         competitionKey,
         competitionLabel: getCompetitionLabel(competitionKey, competitionCustomLabel),
         competitionType: competition.type,

@@ -21,6 +21,7 @@ export async function refreshPlayerStats(
             playerId,
             type: "GOAL",
             match: {
+              status: "finished",
               matchDate: {
                 gte: start,
                 lt: end,
@@ -33,6 +34,7 @@ export async function refreshPlayerStats(
             playerId,
             type: "ASSIST",
             match: {
+              status: "finished",
               matchDate: {
                 gte: start,
                 lt: end,

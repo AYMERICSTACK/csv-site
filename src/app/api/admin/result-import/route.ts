@@ -84,7 +84,7 @@ export async function POST(request: NextRequest) {
             (matched.length !== 1
               ? "Correspondance à confirmer manuellement."
               : undefined),
-          selected: exact !== null && exact.status !== "finished",
+          selected: exact !== null && exact.status !== "finished" && exact.status !== "stopped",
         };
       });
       return NextResponse.json({ rows });
@@ -199,10 +199,10 @@ export async function POST(request: NextRequest) {
               { error: "Équipe incorrecte." },
               { status: 400 },
             );
-          if (match.status === "finished")
+          if (match.status === "finished" || match.status === "stopped")
             return NextResponse.json(
               {
-                error: `Le match ${match.team} contre ${match.opponent} est déjà terminé : modifier sa fiche directement.`,
+                error: `Le match ${match.team} contre ${match.opponent} est déjà terminé ou arrêté : modifier sa fiche directement.`,
               },
               { status: 409 },
             );

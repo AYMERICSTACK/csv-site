@@ -60,7 +60,12 @@ export default async function QuickResultPage({ params }: PageProps) {
     const penaltyScoreOpponentValue = String(formData.get("penaltyScoreOpponent") || "").trim();
     const manOfMatchPlayerIdValue = String(formData.get("manOfMatchPlayerId") || "").trim();
 
-    if (scoreTeamValue === "" || scoreOpponentValue === "") {
+    const stopped = formData.get("status") === "stopped";
+    const reason = String(formData.get("interruptionReason") || "").trim().slice(0, 200);
+    const minuteText = String(formData.get("interruptionMinute") || "").trim();
+    const minute = minuteText ? Number(minuteText) : null;
+    if (stopped && minute !== null && (!Number.isInteger(minute) || minute < 0 || minute > 150)) throw new Error("Minute invalide.");
+    if ((!stopped || scoreTeamValue !== "" || scoreOpponentValue !== "") && (scoreTeamValue === "" || scoreOpponentValue === "")) {
       throw new Error("Renseigne les deux scores.");
     }
 
@@ -81,14 +86,14 @@ export default async function QuickResultPage({ params }: PageProps) {
     const hasPenaltyTeam = penaltyScoreTeamValue !== "";
     const hasPenaltyOpponent = penaltyScoreOpponentValue !== "";
 
-    if (hasPenaltyTeam !== hasPenaltyOpponent) {
+    if (!stopped && hasPenaltyTeam !== hasPenaltyOpponent) {
       throw new Error("Renseigne les deux scores de la séance de tirs au but.");
     }
 
     let penaltyScoreTeam: number | null = null;
     let penaltyScoreOpponent: number | null = null;
 
-    if (hasPenaltyTeam && hasPenaltyOpponent) {
+    if (!stopped && hasPenaltyTeam && hasPenaltyOpponent) {
       penaltyScoreTeam = Number(penaltyScoreTeamValue);
       penaltyScoreOpponent = Number(penaltyScoreOpponentValue);
 
@@ -108,7 +113,7 @@ export default async function QuickResultPage({ params }: PageProps) {
       }
     }
 
-    if (isKnockout && scoreTeam === scoreOpponent && penaltyScoreTeam === null) {
+    if (!stopped && isKnockout && scoreTeam === scoreOpponent && penaltyScoreTeam === null) {
       throw new Error("Ce match de coupe est à égalité : renseigne la séance de tirs au but pour déterminer le qualifié.");
     }
 
@@ -121,7 +126,7 @@ export default async function QuickResultPage({ params }: PageProps) {
         penaltyScoreTeam > penaltyScoreOpponent);
 
     let manOfMatchPlayerId: string | null = null;
-    if (isManOfMatchTeam && isVictory && manOfMatchPlayerIdValue) {
+    if (!stopped && isManOfMatchTeam && isVictory && manOfMatchPlayerIdValue) {
       const selectedManOfMatch = await prisma.player.findUnique({
         where: { id: manOfMatchPlayerIdValue },
         select: { id: true, team: true, isActive: true },
@@ -167,11 +172,13 @@ export default async function QuickResultPage({ params }: PageProps) {
       await tx.match.update({
         where: { id },
         data: {
-          scoreTeam,
-          scoreOpponent,
+          scoreTeam: scoreTeamValue === "" ? null : scoreTeam,
+          scoreOpponent: scoreOpponentValue === "" ? null : scoreOpponent,
           penaltyScoreTeam,
           penaltyScoreOpponent,
-          status: "finished",
+          status: stopped ? "stopped" : "finished",
+          interruptionReason: stopped ? reason || null : null,
+          interruptionMinute: stopped ? minute : null,
           scorers: scorersText || null,
           manOfMatchPlayerId,
         },
@@ -266,6 +273,11 @@ export default async function QuickResultPage({ params }: PageProps) {
             <div className="text-xs font-black uppercase tracking-[0.18em] text-orange-600">Étape 1</div>
             <h2 className="mt-1 text-2xl font-black text-neutral-950">Le score</h2>
 
+            <div className="mt-4 space-y-3 rounded-2xl border border-orange-200 bg-orange-50 p-4">
+              <label className="block text-sm font-bold">Statut du match<select name="status" defaultValue={match.status === "stopped" ? "stopped" : "finished"} className="input mt-1 w-full"><option value="finished">Terminé</option><option value="stopped">Arrêté</option></select></label>
+              <label className="block text-sm font-bold">Motif (si arrêté)<input name="interruptionReason" maxLength={200} defaultValue={match.interruptionReason ?? ""} placeholder="Ex. : Brouillard" className="input mt-1 w-full" /></label>
+              <label className="block text-sm font-bold">Minute de l’arrêt (facultatif)<input name="interruptionMinute" type="number" min={0} max={150} defaultValue={match.interruptionMinute ?? ""} className="input mt-1 w-full" /></label>
+            </div>
             <div className="mt-6 grid grid-cols-[1fr_auto_1fr] items-end gap-3">
               <label className="min-w-0">
                 <span className="mb-2 block text-center text-xs font-black uppercase text-neutral-500">CSV</span>
@@ -274,8 +286,7 @@ export default async function QuickResultPage({ params }: PageProps) {
                   type="number"
                   min="0"
                   inputMode="numeric"
-                  required
-                  defaultValue={match.scoreTeam ?? 0}
+                  defaultValue={match.scoreTeam ?? ""}
                   className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-3 py-4 text-center text-4xl font-black outline-none transition focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-100"
                   placeholder="0"
                 />
@@ -290,8 +301,7 @@ export default async function QuickResultPage({ params }: PageProps) {
                   type="number"
                   min="0"
                   inputMode="numeric"
-                  required
-                  defaultValue={match.scoreOpponent ?? 0}
+                  defaultValue={match.scoreOpponent ?? ""}
                   className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-3 py-4 text-center text-4xl font-black outline-none transition focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-100"
                   placeholder="0"
                 />
@@ -319,7 +329,7 @@ export default async function QuickResultPage({ params }: PageProps) {
             />
 
             <div className="mt-5 rounded-2xl border border-green-200 bg-green-50 p-4 text-sm font-semibold text-green-800">
-              <div className="flex gap-2"><CheckCircle2 className="mt-0.5 shrink-0" size={17} /><span>À l’enregistrement, le match passe automatiquement en <strong>Terminé</strong>. En coupe, une défaite retire automatiquement cette compétition des prochains matchs de l’équipe.</span></div>
+              <div className="flex gap-2"><CheckCircle2 className="mt-0.5 shrink-0" size={17} /><span>Le statut sélectionné sera enregistré. Un match arrêté conserve ses événements et son score provisoire, sans compter dans les statistiques. Laisse les deux scores vides si inconnus.</span></div>
             </div>
 
             <FormSubmitButton idleLabel="Enregistrer le résultat" className="mt-5 w-full rounded-2xl bg-orange-500 px-5 py-4 text-sm font-black text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-400 disabled:cursor-wait disabled:opacity-70" />

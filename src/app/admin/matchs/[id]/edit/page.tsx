@@ -1,5 +1,10 @@
 import FormSubmitButton from "@/components/ui/FormSubmitButton";
-import { OWN_GOAL_VALUE, parseGoalPlayerIds, buildGoalEvents, buildScorersText } from "@/lib/own-goals";
+import {
+  OWN_GOAL_VALUE,
+  parseGoalPlayerIds,
+  buildGoalEvents,
+  buildScorersText,
+} from "@/lib/own-goals";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import Container from "@/components/Container";
@@ -89,14 +94,24 @@ export default async function EditMatchPage({ params }: PageProps) {
     const scoreOpponentValue = String(
       formData.get("scoreOpponent") || "",
     ).trim();
-    const competitionKey = String(formData.get("competitionKey") || "championship").trim();
-    const competitionCustomLabel = String(formData.get("competitionCustomLabel") || "").trim();
+    const competitionKey = String(
+      formData.get("competitionKey") || "championship",
+    ).trim();
+    const competitionCustomLabel = String(
+      formData.get("competitionCustomLabel") || "",
+    ).trim();
     const roundLabel = String(formData.get("roundLabel") || "").trim();
-    const penaltyScoreTeamValue = String(formData.get("penaltyScoreTeam") || "").trim();
-    const penaltyScoreOpponentValue = String(formData.get("penaltyScoreOpponent") || "").trim();
+    const penaltyScoreTeamValue = String(
+      formData.get("penaltyScoreTeam") || "",
+    ).trim();
+    const penaltyScoreOpponentValue = String(
+      formData.get("penaltyScoreOpponent") || "",
+    ).trim();
 
     const goalPlayerIds = parseGoalPlayerIds(formData);
-    const realGoalPlayerIds = goalPlayerIds.filter((id) => id !== OWN_GOAL_VALUE);
+    const realGoalPlayerIds = goalPlayerIds.filter(
+      (id) => id !== OWN_GOAL_VALUE,
+    );
 
     const assistPlayerIds = formData
       .getAll("assistPlayerId")
@@ -114,10 +129,20 @@ export default async function EditMatchPage({ params }: PageProps) {
     const competition = getCompetitionDefinition(competitionKey);
     if (!competition) throw new Error("Compétition invalide.");
 
-    const eligible = competition.teams === "all" || competition.teams.includes(team);
-    if (!eligible) throw new Error("Cette compétition n’est pas disponible pour cette équipe.");
+    const eligible =
+      competition.teams === "all" || competition.teams.includes(team);
+    if (!eligible)
+      throw new Error(
+        "Cette compétition n’est pas disponible pour cette équipe.",
+      );
 
-    const allowedStatuses = ["scheduled", "finished", "postponed", "cancelled"] as const;
+    const allowedStatuses = [
+      "scheduled",
+      "finished",
+      "postponed",
+      "cancelled",
+      "stopped",
+    ] as const;
     const selectedStatus = allowedStatuses.includes(
       status as (typeof allowedStatuses)[number],
     )
@@ -146,7 +171,9 @@ export default async function EditMatchPage({ params }: PageProps) {
         throw new Error("La séance de tirs au but n’est pas valide.");
       }
       if (scoreTeamValue !== scoreOpponentValue) {
-        throw new Error("Les tirs au but ne peuvent être saisis que si le score du match est à égalité.");
+        throw new Error(
+          "Les tirs au but ne peuvent être saisis que si le score du match est à égalité.",
+        );
       }
     }
 
@@ -157,7 +184,9 @@ export default async function EditMatchPage({ params }: PageProps) {
       scoreTeamValue === scoreOpponentValue &&
       penaltyScoreTeam === null
     ) {
-      throw new Error("Ce match de coupe est à égalité : renseigne les tirs au but.");
+      throw new Error(
+        "Ce match de coupe est à égalité : renseigne les tirs au but.",
+      );
     }
 
     const selectedGoalPlayers = await prisma.player.findMany({
@@ -174,10 +203,13 @@ export default async function EditMatchPage({ params }: PageProps) {
     });
 
     const selectedAssistPlayers = await prisma.player.findMany({
-      where: { id: { in: assistPlayerIds } }, select: { id: true },
+      where: { id: { in: assistPlayerIds } },
+      select: { id: true },
     });
-    if (new Set(realGoalPlayerIds).size !== selectedGoalPlayers.length ||
-        new Set(assistPlayerIds).size !== selectedAssistPlayers.length) {
+    if (
+      new Set(realGoalPlayerIds).size !== selectedGoalPlayers.length ||
+      new Set(assistPlayerIds).size !== selectedAssistPlayers.length
+    ) {
       throw new Error("Un joueur sélectionné est introuvable.");
     }
 
@@ -201,8 +233,22 @@ export default async function EditMatchPage({ params }: PageProps) {
           location,
           isHome: isHomeValue === "true",
           status: selectedStatus,
+          interruptionReason:
+            selectedStatus === "stopped"
+              ? String(formData.get("interruptionReason") || "")
+                  .trim()
+                  .slice(0, 200) || null
+              : null,
+          interruptionMinute:
+            selectedStatus === "stopped"
+              ? (match?.interruptionMinute ?? null)
+              : null,
+          ...(selectedStatus === "stopped" ? { manOfMatchPlayerId: null } : {}),
           competitionKey,
-          competitionLabel: getCompetitionLabel(competitionKey, competitionCustomLabel),
+          competitionLabel: getCompetitionLabel(
+            competitionKey,
+            competitionCustomLabel,
+          ),
           competitionType: competition.type,
           roundLabel: roundLabel || null,
           penaltyScoreTeam,
@@ -226,7 +272,9 @@ export default async function EditMatchPage({ params }: PageProps) {
 
     const affectedPlayerIds = Array.from(
       new Set([
-        ...previousEvents.map((event) => event.playerId).filter((id): id is string => id !== null),
+        ...previousEvents
+          .map((event) => event.playerId)
+          .filter((id): id is string => id !== null),
         ...realGoalPlayerIds,
         ...assistPlayerIds,
       ]),
@@ -319,13 +367,17 @@ export default async function EditMatchPage({ params }: PageProps) {
                 <div className="mt-1 text-3xl font-black">
                   {match.scoreTeam ?? "-"} - {match.scoreOpponent ?? "-"}
                 </div>
-                {match.penaltyScoreTeam !== null && match.penaltyScoreOpponent !== null ? (
+                {match.penaltyScoreTeam !== null &&
+                match.penaltyScoreOpponent !== null ? (
                   <div className="mt-1 text-xs font-black text-orange-300">
                     TAB {match.penaltyScoreTeam} - {match.penaltyScoreOpponent}
                   </div>
                 ) : null}
                 <div className="mt-2 text-xs font-bold text-white/60">
-                  {getCompetitionLabel(match.competitionKey, match.competitionLabel)}
+                  {getCompetitionLabel(
+                    match.competitionKey,
+                    match.competitionLabel,
+                  )}
                   {match.roundLabel ? ` · ${match.roundLabel}` : ""}
                 </div>
               </div>
@@ -433,9 +485,14 @@ export default async function EditMatchPage({ params }: PageProps) {
                       playerId: event.playerId,
                       type: event.type,
                     }))}
-                    initialAssists={assistEvents.filter((event): event is typeof event & { playerId: string } => event.playerId !== null).map((event) => ({
-                      playerId: event.playerId,
-                    }))}
+                    initialAssists={assistEvents
+                      .filter(
+                        (event): event is typeof event & { playerId: string } =>
+                          event.playerId !== null,
+                      )
+                      .map((event) => ({
+                        playerId: event.playerId,
+                      }))}
                   />
                 </div>
               </section>
@@ -461,9 +518,17 @@ export default async function EditMatchPage({ params }: PageProps) {
                     <option value="scheduled">Programmé</option>
                     <option value="finished">Terminé</option>
                     <option value="postponed">Reporté</option>
+                    <option value="stopped">Arrêté</option>
                     <option value="cancelled">Annulé</option>
                   </select>
 
+                  <input
+                    name="interruptionReason"
+                    defaultValue={match.interruptionReason ?? ""}
+                    placeholder="Motif si arrêté"
+                    maxLength={200}
+                    className="input"
+                  />
                   <select
                     name="isHome"
                     defaultValue={match.isHome ? "true" : "false"}
@@ -502,7 +567,10 @@ export default async function EditMatchPage({ params }: PageProps) {
                 </div>
 
                 <div className="mt-6 grid gap-3">
-                  <FormSubmitButton idleLabel="Enregistrer" className="rounded-xl bg-csv-orange px-5 py-3 text-sm font-black text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-70" />
+                  <FormSubmitButton
+                    idleLabel="Enregistrer"
+                    className="rounded-xl bg-csv-orange px-5 py-3 text-sm font-black text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-70"
+                  />
 
                   <a
                     href={backHref}

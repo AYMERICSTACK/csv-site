@@ -298,7 +298,7 @@ function UpcomingCard({ match }: { match: UpcomingSeasonMatch }) {
           </div>
         </div>
         <span className="rounded-full bg-white px-3 py-1.5 text-xs font-black text-orange-700 ring-1 ring-orange-200">
-          {match.status === "postponed" ? "Reporté" : "Programmé"}
+          {match.status === "stopped" ? "Arrêté" : match.status === "postponed" ? "Reporté" : "Programmé"}
         </span>
       </div>
     </article>

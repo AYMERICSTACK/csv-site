@@ -71,7 +71,7 @@ export default async function CalendrierPage() {
   const [recentResults, upcomingMatches, upcomingPlateaux] = await Promise.all([
     prisma.match.findMany({
       where: {
-        status: "finished",
+        status: { in: ["finished", "stopped"] },
         matchDate: {
           gte: recentRange.start,
           lt: recentRange.end,
@@ -89,7 +89,7 @@ export default async function CalendrierPage() {
     prisma.match.findMany({
       where: {
         status: {
-          not: "finished",
+          notIn: ["finished", "stopped"],
         },
         matchDate: {
           gte: now,

@@ -16,6 +16,8 @@ type HomeMatch = {
   location: string;
   isHome: boolean;
   status: string;
+  interruptionReason?: string | null;
+  interruptionMinute?: number | null;
   scoreTeam: number | null;
   scoreOpponent: number | null;
   penaltyScoreTeam: number | null;
@@ -103,6 +105,7 @@ function getDayKey(dateValue: string) {
 function formatStatus(status: string) {
   switch (status) {
     case "scheduled": return "Programmé";
+    case "stopped": return "Arrêté";
     case "postponed": return "Reporté";
     case "cancelled": return "Annulé";
     case "finished": return "Terminé";
@@ -140,7 +143,8 @@ function getResultBadgeClasses(match: HomeMatch) {
 function getUpcomingStatusClasses(status: string) {
   switch (status) {
     case "scheduled": return "border border-blue-300 bg-blue-100 text-blue-800";
-    case "postponed": return "border border-orange-300 bg-orange-100 text-orange-800";
+    case "stopped":
+      case "postponed": return "border border-orange-300 bg-orange-100 text-orange-800";
     case "cancelled": return "border border-red-300 bg-red-100 text-red-800";
     default: return "border border-neutral-300 bg-neutral-100 text-neutral-700";
   }
@@ -262,6 +266,7 @@ function UpcomingCard({ match }: { match: HomeMatch }) {
           <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${getUpcomingStatusClasses(match.status)}`}>{formatStatus(match.status)}</span>
         </div>
 
+        {match.status === "stopped" && <div className="mt-3 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">Match arrêté{match.interruptionReason ? ` : ${match.interruptionReason}` : ""}{match.interruptionMinute != null ? ` (${match.interruptionMinute}e min.)` : ""}{match.scoreTeam != null && match.scoreOpponent != null ? ` · Score provisoire CSV ${match.scoreTeam} - ${match.scoreOpponent}` : ""}.</div>}
         <div className="mt-4 flex flex-wrap gap-2 text-xs">
           <span className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-neutral-700"><CalendarDays size={14} className="text-orange-500" />{formatDate(match.matchDate)}</span>
           <span className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-neutral-700"><MapPin size={14} className="text-orange-500" />{match.location}</span>
@@ -361,7 +366,7 @@ export default function HomeWeekendMatchesClient({ matches, plateaux }: { matche
                 {group.items.map((event) =>
                   event.kind === "plateau" ? (
                     <PlateauPublicCard key={`plateau-${event.id}`} plateau={event.plateau} />
-                  ) : event.match.scoreTeam !== null && event.match.scoreOpponent !== null ? (
+                  ) : event.match.status === "finished" && event.match.scoreTeam !== null && event.match.scoreOpponent !== null ? (
                     <ResultCard key={`match-${event.id}`} match={event.match} />
                   ) : (
                     <UpcomingCard key={`match-${event.id}`} match={event.match} />

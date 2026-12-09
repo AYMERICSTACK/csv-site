@@ -14,7 +14,7 @@ export function normalizeMatchStatus(
   scoreTeam: string | null | undefined,
   scoreOpponent: string | null | undefined,
 ) {
-  if (status === "cancelled" || status === "postponed") {
+  if (status === "cancelled" || status === "postponed" || status === "stopped") {
     return status;
   }
 

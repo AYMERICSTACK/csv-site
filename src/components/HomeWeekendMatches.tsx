@@ -87,6 +87,8 @@ export default async function HomeWeekendMatches() {
       location: true,
       isHome: true,
       status: true,
+      interruptionReason: true,
+      interruptionMinute: true,
       scoreTeam: true,
       scoreOpponent: true,
       penaltyScoreTeam: true,

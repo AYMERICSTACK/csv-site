@@ -16,6 +16,8 @@ model Match {
   location      String
   isHome        Boolean
   status        String
+  interruptionReason   String?
+  interruptionMinute   Int?
   scoreTeam            Int?
   scoreOpponent        Int?
   penaltyScoreTeam     Int?

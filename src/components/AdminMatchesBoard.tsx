@@ -27,6 +27,8 @@ type MatchItem = {
   location: string;
   isHome: boolean;
   status: string;
+  interruptionReason?: string | null;
+  interruptionMinute?: number | null;
   scoreTeam: number | null;
   scoreOpponent: number | null;
   scorers: string | null;
@@ -74,6 +76,7 @@ function formatStatus(status: string) {
   switch (status) {
     case "scheduled":
       return "À venir";
+    case "stopped": return "Arrêté";
     case "postponed":
       return "Reporté";
     case "cancelled":
@@ -89,7 +92,8 @@ function getStatusClasses(status: string) {
   switch (status) {
     case "scheduled":
       return "border-blue-200 bg-blue-50 text-blue-700";
-    case "postponed":
+    case "stopped":
+      case "postponed":
       return "border-amber-200 bg-amber-50 text-amber-700";
     case "cancelled":
       return "border-red-200 bg-red-50 text-red-700";
