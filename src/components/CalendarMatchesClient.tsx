@@ -627,7 +627,7 @@ function UpcomingCard({ match }: { match: MatchItem }) {
             </div>
 
             <div className="inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/8 px-3 py-2 text-xs font-bold uppercase tracking-[0.14em] text-orange-300">
-              Match
+              {match.status === "stopped" ? "Arrêté" : "Match"}
             </div>
 
             <div className="min-w-0 text-left">

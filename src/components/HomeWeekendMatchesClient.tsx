@@ -276,7 +276,7 @@ function UpcomingCard({ match }: { match: HomeMatch }) {
         <div className="mt-4 rounded-[1.05rem] border border-orange-200 bg-gradient-to-br from-neutral-950 via-neutral-900 to-black px-4 py-3 text-white">
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
             <div className="min-w-0 text-right text-sm font-extrabold">{leftTeam}</div>
-            <span className="rounded-xl border border-white/10 bg-white/8 px-3 py-2 text-xs font-bold uppercase tracking-[0.14em] text-orange-300">Match</span>
+            <span className="rounded-xl border border-white/10 bg-white/8 px-3 py-2 text-xs font-bold uppercase tracking-[0.14em] text-orange-300">{match.status === "stopped" ? "Arrêté" : "Match"}</span>
             <div className="min-w-0 text-left text-sm font-extrabold">{rightTeam}</div>
           </div>
         </div>
