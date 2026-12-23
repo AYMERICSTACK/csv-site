@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Gift, Trophy, Hourglass, Monitor, Maximize2, Minimize2, Sparkles } from "lucide-react";
+import { ProjectionSound } from "./projectionSound";
 import ProjectionRefresh from "./ProjectionRefresh";
 
 type PendingWinner = {
@@ -31,6 +32,24 @@ export default function Projection({ test, pending, confirmed, total, candidateN
   const [phase, setPhase] = useState<Phase>(pending ? "reveal" : "ready");
   const [rollingName, setRollingName] = useState("…");
   const [fullScreen, setFullScreen] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [soundError, setSoundError] = useState(false);
+  const soundRef = useRef<ProjectionSound | null>(null);
+  const enabledRef = useRef(false);
+  const previousConfirmed = useRef(confirmed);
+  const play = (effect: "drum" | "reveal" | "confirmed" | "absent") => {
+    if (enabledRef.current) { try { soundRef.current?.[effect](); } catch { /* Audio must never interrupt the draw. */ } }
+  };
+  useEffect(() => () => { soundRef.current?.close(); soundRef.current = null; enabledRef.current = false; }, []);
+  const toggleSound = async () => {
+    if (enabledRef.current) {
+      enabledRef.current = false; soundRef.current?.mute(); setSoundEnabled(false); return;
+    }
+    try {
+      soundRef.current ??= new ProjectionSound();
+      await soundRef.current.enable(); enabledRef.current = true; setSoundEnabled(true); setSoundError(false);
+    } catch { setSoundError(true); }
+  };
   const rootRef = useRef<HTMLDivElement>(null);
   const previousId = useRef<string | null>(pending?.id ?? null);
   const namesRef = useRef(candidateNames);
@@ -44,7 +63,11 @@ export default function Projection({ test, pending, confirmed, total, candidateN
 
   useEffect(() => {
     const newId = pending?.id ?? null;
-    if (newId === previousId.current) return;
+    const oldId = previousId.current;
+    const oldConfirmed = previousConfirmed.current;
+    previousConfirmed.current = confirmed;
+    if (newId === oldId) return;
+    if (oldId) play(confirmed > oldConfirmed ? "confirmed" : "absent");
     previousId.current = newId;
 
     if (!pending) {
@@ -53,6 +76,7 @@ export default function Projection({ test, pending, confirmed, total, candidateN
     }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setPhase("reveal");
+      play("reveal");
       return;
     }
 
@@ -62,6 +86,7 @@ export default function Projection({ test, pending, confirmed, total, candidateN
     const names = namesRef.current.filter(Boolean);
     let frame = 0;
     const tick = () => {
+      play("drum");
       if (!names.length) {
         setRollingName("Le tirage est terminé…");
         return;
@@ -77,6 +102,7 @@ export default function Projection({ test, pending, confirmed, total, candidateN
       const elapsed = Date.now() - start;
       if (elapsed >= DURATION_MS) {
         setPhase("reveal");
+        play("reveal");
         return;
       }
       tick();
@@ -110,6 +136,9 @@ export default function Projection({ test, pending, confirmed, total, candidateN
   return (
     <div ref={rootRef} className="christmas-theme christmas-projection christmas-live-screen">
       <ProjectionRefresh />
+      <button type="button" onClick={toggleSound} aria-pressed={soundEnabled} style={{ position: "absolute", top: 18, left: 20, zIndex: 10, padding: "10px 13px", border: "1px solid #eacc82a8", borderRadius: 11, background: "#073d2f", color: "white", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
+        {soundEnabled ? "🔊 Couper le son" : soundError ? "🔇 Réessayer le son" : "🔇 Activer le son"}
+      </button>
       <button type="button" className="christmas-fullscreen-toggle" onClick={toggleFullScreen} aria-label={fullScreen ? "Quitter le plein écran" : "Passer en plein écran"} title={fullScreen ? "Quitter le plein écran" : "Plein écran"}>
         {fullScreen ? <Minimize2 size={20} /> : <Maximize2 size={20} />}
         <span>{fullScreen ? "Quitter" : "Plein écran"}</span>
