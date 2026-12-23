@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Gift, Trophy, Hourglass, Monitor, Maximize2, Minimize2, Sparkles } from "lucide-react";
+import { Gift, Trophy, Hourglass, Maximize2, Minimize2, Sparkles } from "lucide-react";
 import { ProjectionSound } from "./projectionSound";
 import ProjectionRefresh from "./ProjectionRefresh";
 
@@ -165,12 +165,11 @@ export default function Projection({ test, pending, confirmed, total, candidateN
           <>
             <p className="christmas-project-label">LA TOMBOLA DE NOËL</p>
             <h2>{displayedName}</h2>
-            <div className="christmas-await"><Monitor size={22} /> L'organisateur lance le tirage depuis son espace</div>
+            <div className="christmas-await">🍀 Bonne chance à toutes et à tous !</div>
           </>
         )}
       </div>
       <div className="christmas-project-footer"><Gift aria-hidden="true" /><span>{confirmed} lots attribués sur {total}</span><div className="christmas-progress"><span style={{ width: `${total ? (confirmed / total) * 100 : 0}%` }} /></div><span>{total ? Math.round((confirmed / total) * 100) : 0} %</span></div>
-      <p className="christmas-project-caption">Écran de projection · Actualisation automatique · Validation depuis l'espace organisateur</p>
     </div>
   );
 }
