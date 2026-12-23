@@ -32,25 +32,70 @@ export async function toggleTest(form: FormData) {
   revalidatePath(path);
 }
 
-export async function addTestParticipant(form: FormData) {
+export type TestEntryState = {
+  status: "idle" | "success" | "error";
+  message: string;
+};
+
+export async function addTestParticipant(
+  _previous: TestEntryState,
+  form: FormData,
+): Promise<TestEntryState> {
   await gate();
-  const firstName = String(form.get("firstName") || "").trim().replace(/\s+/g," ");
-  const lastName = String(form.get("lastName") || "").trim().replace(/\s+/g," ");
-  if (!validName(firstName) || !validName(lastName)) throw new Error("Nom et prenom invalides");
-  const settings = await prisma.raffleTestSettings.findUnique({where:{id}});
-  if (!settings?.isOpen) throw new Error("Ouvrez les inscriptions TEST d'abord.");
-  try { await prisma.raffleTestParticipant.create({data:{firstName,lastName,nameKey:`${normalizeName(firstName)}|${normalizeName(lastName)}`}}); }
-  catch(e) { if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") throw new Error("Ce participant test existe deja."); throw e; }
+  const firstName = String(form.get("firstName") || "").trim().replace(/\s+/g, " ");
+  const lastName = String(form.get("lastName") || "").trim().replace(/\s+/g, " ");
+  if (!validName(firstName) || !validName(lastName)) {
+    return { status: "error", message: "Saisissez un prénom et un nom valides." };
+  }
+  try {
+    const result = await prisma.$transaction(async (tx) => {
+      const settings = await tx.raffleTestSettings.findUnique({ where: { id } });
+      if (!settings?.isOpen) return null;
+      return tx.raffleTestParticipant.createMany({
+        data: [{ firstName, lastName, nameKey: `${normalizeName(firstName)}|${normalizeName(lastName)}` }],
+        skipDuplicates: true,
+      });
+    });
+    if (!result) return { status: "error", message: "Ouvrez les inscriptions TEST d'abord." };
+    if (result.count === 0) return { status: "error", message: "Ce participant est déjà inscrit." };
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return { status: "error", message: "Ce participant est déjà inscrit." };
+    }
+    console.error("Erreur ajout participant TEST", error);
+    return { status: "error", message: "Impossible de valider l'inscription TEST pour le moment." };
+  }
   revalidatePath(path);
+  return { status: "success", message: "Participant TEST ajouté." };
 }
 
-export async function addTestExamples() {
+export async function addTestExamples(
+  _previous: TestEntryState,
+  _form: FormData,
+): Promise<TestEntryState> {
   await gate();
-  const settings = await prisma.raffleTestSettings.findUnique({where:{id}});
-  if (!settings?.isOpen) throw new Error("Ouvrez les inscriptions TEST d'abord.");
   const people = [["Camille","Martin"],["Alex","Bernard"],["Jules","Petit"],["Sarah","Durand"],["Nina","Moreau"],["Hugo","Laurent"],["Emma","Lefebvre"],["Louis","Michel"]];
-  await prisma.raffleTestParticipant.createMany({data:people.map(([firstName,lastName])=>({firstName,lastName,nameKey:`${normalizeName(firstName)}|${normalizeName(lastName)}`})),skipDuplicates:true});
-  revalidatePath(path);
+  try {
+    const result = await prisma.$transaction(async (tx) => {
+      const settings = await tx.raffleTestSettings.findUnique({ where: { id } });
+      if (!settings?.isOpen) return null;
+      return tx.raffleTestParticipant.createMany({
+        data: people.map(([firstName,lastName]) => ({
+          firstName, lastName, nameKey: `${normalizeName(firstName)}|${normalizeName(lastName)}`,
+        })),
+        skipDuplicates: true,
+      });
+    });
+    if (!result) return { status: "error", message: "Ouvrez les inscriptions TEST d'abord." };
+    revalidatePath(path);
+    return {
+      status: "success",
+      message: result.count === 0 ? "Les 8 participants fictifs sont déjà inscrits." : `${result.count} participant${result.count > 1 ? "s fictifs ajoutés" : " fictif ajouté"}.`,
+    };
+  } catch (error) {
+    console.error("Erreur ajout exemples TEST", error);
+    return { status: "error", message: "Impossible d'ajouter les participants fictifs pour le moment." };
+  }
 }
 
 export async function drawTestWinner() {

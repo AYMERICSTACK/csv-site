@@ -25,7 +25,7 @@ const noCache = { "Cache-Control": "no-store" };
 export async function GET() {
   if (!(await signupAllowed())) {
     return NextResponse.json(
-      { error: "Acces reserve aux organisateurs." },
+      { error: "Accès réservé aux organisateurs." },
       { status: 403, headers: noCache },
     );
   }
@@ -39,7 +39,7 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   if (!(await signupAllowed())) {
     return NextResponse.json(
-      { error: "Acces reserve aux organisateurs." },
+      { error: "Accès réservé aux organisateurs." },
       { status: 403, headers: noCache },
     );
   }
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
 
     const data = body as Record<string, unknown>;
     if (typeof data.firstName !== "string" || typeof data.lastName !== "string") {
-      return NextResponse.json({ error: "Nom et prenom invalides." }, { status: 400 });
+      return NextResponse.json({ error: "Nom et prénom invalides." }, { status: 400 });
     }
 
     const firstName = data.firstName.trim().replace(/\s+/g, " ");
@@ -61,38 +61,45 @@ export async function POST(req: NextRequest) {
       firstName.length > 80 || lastName.length > 80 ||
       !validName(firstName) || !validName(lastName)
     ) {
-      return NextResponse.json({ error: "Nom et prenom invalides." }, { status: 400 });
+      return NextResponse.json({ error: "Nom et prénom invalides." }, { status: 400 });
     }
 
-    await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       const settings = await tx.raffleTestSettings.findUnique({
         where: { id: TEST_ID },
       });
       if (!settings?.isOpen) throw new Error("CLOSED");
 
-      await tx.raffleTestParticipant.create({
-        data: {
+      return tx.raffleTestParticipant.createMany({
+        data: [{
           firstName,
           lastName,
           nameKey: `${normalizeName(firstName)}|${normalizeName(lastName)}`,
-        },
+        }],
+        skipDuplicates: true,
       });
     });
 
+    if (result.count === 0) {
+      return NextResponse.json(
+        { error: "Ce nom et ce prénom sont déjà inscrits." },
+        { status: 409, headers: noCache },
+      );
+    }
     return NextResponse.json({ ok: true }, { headers: noCache });
   } catch (error) {
     if (error instanceof Error && error.message === "CLOSED") {
-      return NextResponse.json({ error: "Inscriptions TEST fermees." }, { status: 403 });
+      return NextResponse.json({ error: "Les inscriptions TEST sont fermées." }, { status: 403 });
     }
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
     ) {
       return NextResponse.json(
-        { error: "Ce nom et ce prenom sont deja inscrits." },
+        { error: "Ce nom et ce prénom sont déjà inscrits." },
         { status: 409 },
       );
     }
-    return NextResponse.json({ error: "Echec de l'inscription TEST." }, { status: 500 });
+    return NextResponse.json({ error: "Impossible de valider l'inscription TEST pour le moment." }, { status: 500 });
   }
 }
